@@ -15,6 +15,9 @@
                     <x-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
                         {{ __('Dashboard') }}
                     </x-nav-link>
+                    <x-nav-link :href="route('attendance.index')" :active="request()->routeIs('attendance.index')">
+                        {{ __('Attendance') }}
+                    </x-nav-link>
                 </div>
             </div>
 
@@ -34,6 +37,10 @@
                     </x-slot>
 
                     <x-slot name="content">
+                        <x-dropdown-link :href="route('attendance.index')">
+                                {{ __('Attendance') }}
+                        </x-dropdown-link>
+
                         <!-- Authentication -->
                         <form method="POST" action="{{ route('logout') }}">
                             @csrf
@@ -73,6 +80,12 @@
             <div class="px-4">
                 <div class="font-medium text-base text-gray-800">{{ Auth::user()->name }}</div>
                 <div class="font-medium text-sm text-gray-500">{{ Auth::user()->email }}</div>
+            </div>
+
+            <div class="px-4 mt-3">
+                <div class="font-medium text-base text-gray-800">
+                    <a href="{{route('attendance.index')}}">{{ __('Attendance') }}</a>
+                </div>
             </div>
 
             <div class="mt-3 space-y-1">

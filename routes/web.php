@@ -1,6 +1,8 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\AttendanceController;
+use App\Http\Controllers\SiteController;
 
 /*
 |--------------------------------------------------------------------------
@@ -14,11 +16,21 @@ use Illuminate\Support\Facades\Route;
 */
 
 Route::get('/', function () {
-    return view('welcome');
+    // return view('welcome');
+    return redirect()->to('/login');
 });
 
 Route::get('/dashboard', function () {
     return view('dashboard');
 })->middleware(['auth'])->name('dashboard');
+
+Route::middleware('auth')->group(function () {
+    Route::get('dashboard', [SiteController::class, 'index'])->name('dashboard');
+    Route::get('attendance/index', [AttendanceController::class, 'index'])->name('attendance.index');
+    Route::get('attendance/create', [AttendanceController::class, 'create'])->name('attendance.create');
+    Route::post('attendance/create', [AttendanceController::class, 'create'])->name('attendance.create');
+    Route::get('attendance/edit/{date_taken}', [AttendanceController::class, 'edit'])->name('attendance.edit');
+    Route::post('attendance/edit/{date_taken}', [AttendanceController::class, 'edit'])->name('attendance.edit');
+});
 
 require __DIR__.'/auth.php';
