@@ -1,3 +1,9 @@
+<link href=
+"https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+    <script src=
+"https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.bundle.min.js">
+    </script>
 <x-app-layout>
     <x-slot name="header">
         <h2 class="font-semibold text-xl text-gray-800 leading-tight">
@@ -23,9 +29,9 @@
                     </div>
                 @endif
 
-                    <p style="margin-bottom:10px"><span class="float-right"><a href="{{ route('attendance.create') }}">New +</a></span></p>
+                @if($logged_in_user->can_take_attendance)<p style="margin-bottom:10px"><span class="float-right"><a class="btn btn-primary" href="{{ route('attendance.create') }}">New +</a></span></p>@endif
                     <div style="overflow-x:scroll;">
-                        <table style="width:100%;"  class="w-full text-sm text-left text-gray-500 dark:text-gray-400">
+                        <table class="table table-striped" style="width:100%;"  class="w-full text-sm text-left text-gray-500 dark:text-gray-400">
                             <tr>
                                 <th style="text-align:left; width:5%"></th>
                                 <th style="text-align:left; width:30%">Date taken</th>

@@ -18,6 +18,11 @@
                     <x-nav-link :href="route('attendance.index')" :active="request()->routeIs('attendance.index')">
                         {{ __('Attendance') }}
                     </x-nav-link>
+                    @if(Auth::user()->isInUnit(['IT & Social Media', 'Response Team']))
+                    <x-nav-link :href="route('user.index')" :active="request()->routeIs('user.index')">
+                        {{ __('User Management') }}
+                    </x-nav-link>
+                    @endif
                 </div>
             </div>
 
