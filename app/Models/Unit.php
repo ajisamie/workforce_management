@@ -11,6 +11,6 @@ class Unit extends Model
 
     public function users()
     {
-        return $this->hasMany('App\Models\User', 'unit_id', 'id');
+        return $this->belongsToMany('App\Models\User', 'user_units')->withPivot('user_id', 'unit_id', 'unit_role_id');
     }
 }

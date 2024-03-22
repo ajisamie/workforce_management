@@ -18,6 +18,11 @@
                     <x-nav-link :href="route('attendance.index')" :active="request()->routeIs('attendance.index')">
                         {{ __('Attendance') }}
                     </x-nav-link>
+                    @if(Auth::user()->isInUnit(['IT & Social Media', 'Response Team']))
+                    <x-nav-link :href="route('user.index')" :active="request()->routeIs('user.index')">
+                        {{ __('User Management') }}
+                    </x-nav-link>
+                    @endif
                 </div>
             </div>
 
@@ -40,6 +45,12 @@
                         <x-dropdown-link :href="route('attendance.index')">
                                 {{ __('Attendance') }}
                         </x-dropdown-link>
+
+                        @if(Auth::user()->isInUnit(['IT & Social Media', 'Response Team']))
+                        <x-dropdown-link :href="route('user.index')">
+                                {{ __('User Management') }}
+                        </x-dropdown-link>
+                        @endif
 
                         <!-- Authentication -->
                         <form method="POST" action="{{ route('logout') }}">
@@ -87,6 +98,14 @@
                     <a href="{{route('attendance.index')}}">{{ __('Attendance') }}</a>
                 </div>
             </div>
+
+            @if(Auth::user()->isInUnit(['IT & Social Media', 'Response Team']))
+            <div class="px-4 mt-3">
+                <div class="font-medium text-base text-gray-800">
+                    <a href="{{route('user.index')}}">{{ __('User Management') }}</a>
+                </div>
+            </div>
+            @endif
 
             <div class="mt-3 space-y-1">
                 <!-- Authentication -->

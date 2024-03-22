@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AttendanceController;
+use App\Http\Controllers\UserController;
 use App\Http\Controllers\SiteController;
 
 /*
@@ -31,6 +32,12 @@ Route::middleware('auth')->group(function () {
     Route::post('attendance/create', [AttendanceController::class, 'create'])->name('attendance.create');
     Route::get('attendance/edit/{date_taken}', [AttendanceController::class, 'edit'])->name('attendance.edit');
     Route::post('attendance/edit/{date_taken}', [AttendanceController::class, 'edit'])->name('attendance.edit');
+    Route::get('user/index', [UserController::class, 'index'])->name('user.index');
+    Route::get('user/create', [UserController::class, 'create'])->name('user.create');
+    Route::post('user/create', [UserController::class, 'create'])->name('user.create');
+    Route::get('user/edit/{user_id}', [UserController::class, 'edit'])->name('user.edit');
+    Route::post('user/edit/{user_id}', [UserController::class, 'edit'])->name('user.edit');
+    Route::get('user/delete/{user_id}', [UserController::class, 'delete'])->name('user.delete');
 });
 
 require __DIR__.'/auth.php';

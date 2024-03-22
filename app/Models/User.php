@@ -56,6 +56,11 @@ class User extends Authenticatable
         return null !== $this->roles()->whereIn('name', $roles)->first();
     }
 
+    public function isInUnit($roles)
+    {
+        return null !== $this->units()->whereIn('name', $roles)->first();
+    }
+
     public function hasRole($role)
     {
         return null !== $this->roles()->where('name', $role)->first();
@@ -63,12 +68,17 @@ class User extends Authenticatable
 
     public function roles()
     {
-        return $this->belongsToMany('App\Models\Role', 'role_users');
+        return $this->belongsToMany('App\Models\Role', 'role_users')->withPivot('user_id', 'role_id');
     }
 
-    public function unit()
+    public function units()
     {
-        return $this->belongsTo('App\Models\Unit', 'unit_id', 'id');
+        return $this->belongsToMany('App\Models\Unit', 'user_units')->withPivot('user_id', 'unit_id', 'unit_role_id');
+    }
+
+    public function unit_roles()
+    {
+        return $this->belongsToMany('App\Models\UnitRole', 'user_units', 'user_id', 'unit_role_id')->withPivot('user_id', 'unit_id', 'unit_role_id');
     }
 
     public function attendances()
