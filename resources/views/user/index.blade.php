@@ -27,7 +27,7 @@
                     </div>
                 @endif
 
-                    <p style="margin-bottom:10px"><span class="float-right"><a href="{{ route('user.create') }}">New +</a></span></p>
+                    <p style="margin-bottom:10px"><span class="float-right"><a class="btn btn-primary" href="{{ route('user.create') }}">New +</a></span></p>
                     <div style="overflow-x:scroll;">
                         <table id="example" class="table table-striped" style="width:100%">
                             <thead>

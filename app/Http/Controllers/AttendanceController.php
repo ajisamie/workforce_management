@@ -44,10 +44,6 @@ class AttendanceController extends Controller
         $data['user_units'] = $user_units;
         $data['modify'] = 0;
 
-        if(!$data['logged_in_user']->can_take_attendance){
-            abort('403');
-        }
-
         if( $request->isMethod('post') ){
 
             $users = $request->input('users');

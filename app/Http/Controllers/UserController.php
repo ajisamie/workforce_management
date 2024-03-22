@@ -68,8 +68,10 @@ class UserController extends Controller
                     $user_unit = new UserUnit();
                     $user_unit->user_id = $user->id;
                     $user_unit->unit_id = $units[$i];
-                    $user_unit->unit_role_id = $unit_roles[$user_unit->unit_id];
-                    $user_unit->save();
+                    if(isset($unit_roles[$user_unit->unit_id])){
+                        $user_unit->unit_role_id = $unit_roles[$user_unit->unit_id];
+                        $user_unit->save();
+                    }
                 }
             }
             return redirect()->route('user.index')->with('success','User created successfully.');
@@ -122,8 +124,10 @@ class UserController extends Controller
                     $user_unit = new UserUnit();
                     $user_unit->user_id = $user_id;
                     $user_unit->unit_id = $units[$i];
-                    $user_unit->unit_role_id = $unit_roles[$user_unit->unit_id];
-                    $user_unit->save();
+                    if(isset($unit_roles[$user_unit->unit_id])){
+                        $user_unit->unit_role_id = $unit_roles[$user_unit->unit_id];
+                        $user_unit->save();
+                    }
                 }
             }
             return redirect()->route('user.index')->with('success','User updated successfully.');

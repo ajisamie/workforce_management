@@ -46,6 +46,12 @@
                                 {{ __('Attendance') }}
                         </x-dropdown-link>
 
+                        @if(Auth::user()->isInUnit(['IT & Social Media', 'Response Team']))
+                        <x-dropdown-link :href="route('user.index')">
+                                {{ __('User Management') }}
+                        </x-dropdown-link>
+                        @endif
+
                         <!-- Authentication -->
                         <form method="POST" action="{{ route('logout') }}">
                             @csrf
@@ -92,6 +98,14 @@
                     <a href="{{route('attendance.index')}}">{{ __('Attendance') }}</a>
                 </div>
             </div>
+
+            @if(Auth::user()->isInUnit(['IT & Social Media', 'Response Team']))
+            <div class="px-4 mt-3">
+                <div class="font-medium text-base text-gray-800">
+                    <a href="{{route('user.index')}}">{{ __('User Management') }}</a>
+                </div>
+            </div>
+            @endif
 
             <div class="mt-3 space-y-1">
                 <!-- Authentication -->

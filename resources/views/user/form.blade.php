@@ -44,28 +44,15 @@
                         </div>
 
                         <!-- Name -->
-                        <!-- <div class="mt-4">
-                            <input type="checkbox" name="can_take_attendance[]" @if($can_take_attendance) checked @endif /> Can take attendance
-                        </div> -->
-
-                        <!-- Name -->
-                        <!-- <div class="mt-4">
-                            <x-label for="name" :value="__('Select System Roles')" />
-                            @foreach($roles as $role)
-                            <input type="checkbox" name="role[{{$role->id}}]" @if($modify) {{$current_user->roles()->wherePivot('role_id', $role->id)->first()['id'] == $role->id? 'checked' : ''}} @endif /> {{$role->name}} <br />
-                            @endforeach
-                        </div> -->
-
-                        <!-- Name -->
                         <div class="mt-4">
                             <x-label for="name" :value="__('Select Units')" />
                             <table style="width:40%">
                                 <tr>
                                     @foreach($units as $unit)
                                     <tr>
-                                        <td><input type="checkbox" name="unit[{{$unit->id}}]" @if($modify) {{$current_user->units()->wherePivot('unit_id', $unit->id)->first()['id'] == $unit->id? 'checked' : ''}} @endif /> {{$unit->name}}</td>
+                                        <td><input type="checkbox" name="unit[{{$unit->id}}]" @if($modify) @if($current_user->units()->wherePivot('unit_id', $unit->id)->first()) {{$current_user->units()->wherePivot('unit_id', $unit->id)->first()['id'] == $unit->id? 'checked' : ''}} @endif @endif /> {{$unit->name}}</td>
                                         @foreach($unit_roles as $unit_role)
-                                        <td><input type="radio" name="unit_role[{{$unit->id}}]" value="{{$unit_role->id}}" @if($modify) {{$current_user->unit_roles()->wherePivot('unit_role_id', $unit_role->id)->wherePivot('unit_id', $unit->id)->first()['id'] == $unit_role->id? 'checked' : ''}} @endif /> {{$unit_role->name}} </td>
+                                        <td><input type="radio" name="unit_role[{{$unit->id}}]" value="{{$unit_role->id}}" @if($modify) @if($current_user->unit_roles()->wherePivot('unit_role_id', $unit_role->id)->wherePivot('unit_id', $unit->id)->first()) {{$current_user->unit_roles()->wherePivot('unit_role_id', $unit_role->id)->wherePivot('unit_id', $unit->id)->first()['id'] == $unit_role->id? 'checked' : ''}} @endif @endif /> {{$unit_role->name}} </td>
                                         @endforeach
                                 </tr>
                                     @endforeach
