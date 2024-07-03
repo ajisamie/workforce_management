@@ -56,14 +56,19 @@ class User extends Authenticatable
         return null !== $this->roles()->whereIn('name', $roles)->first();
     }
 
-    public function isInUnit($roles)
+    public function isInUnit($unit)
     {
-        return null !== $this->units()->whereIn('name', $roles)->first();
+        return null !== $this->units()->where('name', $unit)->first();
     }
 
     public function hasRole($role)
     {
         return null !== $this->roles()->where('name', $role)->first();
+    }
+
+    public function hasUnitRole($role)
+    {
+        return null !== $this->unit_roles()->where('name', $role)->first();
     }
 
     public function roles()

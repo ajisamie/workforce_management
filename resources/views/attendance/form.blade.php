@@ -39,16 +39,16 @@
                                             <td>{{++$key}}</td>
                                             <td>{{$user->name}} <input type="hidden" name="users[]" value="{{$user->id}}" /></td>
                                             <td>{{$user->phone_number}} </td>
-                                            <td><input type="checkbox" name="is_present[]" value="{{$user->id}}" @if($modify){{$user->attendances->where('date_taken', $date_taken)->first()['is_present']? 'Checked' : '' }}@endif/></td>
+                                            <td><input type="checkbox" name="is_present[]" value="{{$user->id}}" @if($modify) @if($user->attendances->where('date_taken', $date_taken)->first() !== null) {{$user->attendances->where('date_taken', $date_taken)->first()['is_present']? 'Checked' : '' }} @endif @endif/></td>
                                             <td>
                                             <select name="reason_for_absence[]" id="reason_for_absence" class="form-control"  >
                                                 <option value="">-- Select --</option>
                                                 @foreach($reasons_for_absence as $reason_for_absence)
-                                                    <option value="{{$reason_for_absence->id}}" @if($modify){{$user->attendances->where('date_taken', $date_taken)->first()['reason_for_absence_id'] == $reason_for_absence->id? 'Selected' : '' }}@endif>{{$reason_for_absence->name}}</option>
+                                                    <option value="{{$reason_for_absence->id}}" @if($modify) @if($user->attendances->where('date_taken', $date_taken)->first() !== null) {{$user->attendances->where('date_taken', $date_taken)->first()['reason_for_absence_id'] == $reason_for_absence->id? 'Selected' : '' }}@endif @endif>{{$reason_for_absence->name}}</option>
                                                 @endforeach
                                             </select>
                                             </td>
-                                            <td><input type="text" name="comments[]" value="@if($modify){{$user->attendances->where('date_taken', $date_taken)->first()['comment'] }}@endif" /></td>
+                                            <td><input type="text" name="comments[]" value="@if($modify) @if($user->attendances->where('date_taken', $date_taken)->first() !== null) {{$user->attendances->where('date_taken', $date_taken)->first()['comment'] }} @endif @endif" /></td>
                                         </tr>
                                         @endif
                                         @endforeach

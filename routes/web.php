@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AttendanceController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\SiteController;
+use App\Http\Controllers\RequisitionController;
 
 /*
 |--------------------------------------------------------------------------
@@ -38,6 +39,12 @@ Route::middleware('auth')->group(function () {
     Route::get('user/edit/{user_id}', [UserController::class, 'edit'])->name('user.edit');
     Route::post('user/edit/{user_id}', [UserController::class, 'edit'])->name('user.edit');
     Route::get('user/delete/{user_id}', [UserController::class, 'delete'])->name('user.delete');
+    Route::get('requisition/index', [RequisitionController::class, 'index'])->name('requisition.index');
+    Route::get('requisition/create', [RequisitionController::class, 'create'])->name('requisition.create');
+    Route::post('requisition/create', [RequisitionController::class, 'create'])->name('requisition.create');
+    Route::get('requisition/edit/{requisition_id}', [RequisitionController::class, 'edit'])->name('requisition.edit');
+    Route::post('requisition/edit/{requisition_id}', [RequisitionController::class, 'edit'])->name('requisition.edit');
+    Route::get('requisition/{requisition_id}/update-status/{status}', [RequisitionController::class, 'update_status'])->name('requisition.update_status');
 });
 
 require __DIR__.'/auth.php';

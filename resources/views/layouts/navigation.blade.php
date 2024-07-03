@@ -23,6 +23,9 @@
                         {{ __('User Management') }}
                     </x-nav-link>
                     @endif
+                    <x-nav-link :href="route('requisition.index')" :active="request()->routeIs('requisition.index')">
+                        {{ __('Requisition') }}
+                    </x-nav-link>
                 </div>
             </div>
 
@@ -51,6 +54,10 @@
                                 {{ __('User Management') }}
                         </x-dropdown-link>
                         @endif
+
+                        <x-dropdown-link :href="route('requisition.index')">
+                                {{ __('Requisition') }}
+                        </x-dropdown-link>
 
                         <!-- Authentication -->
                         <form method="POST" action="{{ route('logout') }}">
@@ -96,6 +103,12 @@
             <div class="px-4 mt-3">
                 <div class="font-medium text-base text-gray-800">
                     <a href="{{route('attendance.index')}}">{{ __('Attendance') }}</a>
+                </div>
+            </div>
+
+            <div class="px-4 mt-3">
+                <div class="font-medium text-base text-gray-800">
+                    <a href="{{route('requisition.index')}}">{{ __('Requisition') }}</a>
                 </div>
             </div>
 

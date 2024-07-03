@@ -38,7 +38,8 @@ class AttendanceController extends Controller
         }
         $in = '(' . implode(',', $user_units_array) .')';
         $data['users'] = DB::select(DB::raw('SELECT u.id as id, u.name as name, u.phone_number as phone_number, u.can_take_attendance as can_take_attendance,
-        u.email as email, u.id as user_id, uu.unit_id FROM users u inner join user_units uu on u.id = uu.user_id WHERE uu.unit_id in '.$in.'   ;'));
+        u.email as email, u.id as user_id, uu.unit_id FROM users u inner join user_units uu on u.id = uu.user_id WHERE uu.unit_id in '.$in.' AND
+        uu.unit_role_id != 3 ;'));
         $data['users'] = User::hydrate($data['users']);
         // echo "<pre>";print_r($data['users']);die();
         $data['user_units'] = $user_units;
@@ -82,14 +83,11 @@ class AttendanceController extends Controller
         }
         $in = '(' . implode(',', $user_units_array) .')';
         $data['users'] = DB::select(DB::raw('SELECT u.id as id, u.name as name, u.phone_number as phone_number, u.can_take_attendance as can_take_attendance,
-        u.email as email, u.id as user_id, uu.unit_id FROM users u inner join user_units uu on u.id = uu.user_id WHERE uu.unit_id in '.$in.'   ;'));
+        u.email as email, u.id as user_id, uu.unit_id FROM users u inner join user_units uu on u.id = uu.user_id WHERE uu.unit_id in '.$in.' AND
+        uu.unit_role_id != 3 ;'));
         $data['users'] = User::hydrate($data['users']);
         // echo "<pre>";print_r($data['users']);die();
         $data['user_units'] = $user_units;
-
-        if(!$data['logged_in_user']->can_take_attendance){
-            abort('403');
-        }
 
         if( $request->isMethod('post') ){
 
