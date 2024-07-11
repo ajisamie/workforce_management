@@ -12,7 +12,7 @@
                     @csrf
                     @if(!$modify)
                     <div class="p-6 bg-white border-b border-gray-200">
-                        Select date: <input type="date" name="date_taken"  required  />
+                        Select date: <input type="date" name="date_taken" max="3000-01-01" onfocus="this.max=new Date().toISOString().split('T')[0]"  required  />
                     </div>
                     @endif
                     <div class="p-6 bg-white border-b border-gray-200">

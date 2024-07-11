@@ -5,6 +5,7 @@ use App\Http\Controllers\AttendanceController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\SiteController;
 use App\Http\Controllers\RequisitionController;
+use App\Http\Controllers\ReportController;
 
 /*
 |--------------------------------------------------------------------------
@@ -45,6 +46,8 @@ Route::middleware('auth')->group(function () {
     Route::get('requisition/edit/{requisition_id}', [RequisitionController::class, 'edit'])->name('requisition.edit');
     Route::post('requisition/edit/{requisition_id}', [RequisitionController::class, 'edit'])->name('requisition.edit');
     Route::get('requisition/{requisition_id}/update-status/{status}', [RequisitionController::class, 'update_status'])->name('requisition.update_status');
+    Route::get('reports/attendance', [ReportController::class, 'attendance'])->name('report.attendance');
+    Route::post('reports/attendance', [ReportController::class, 'attendance'])->name('report.attendance');
 });
 
 require __DIR__.'/auth.php';

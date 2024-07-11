@@ -23,9 +23,14 @@
                         {{ __('User Management') }}
                     </x-nav-link>
                     @endif
-                    <x-nav-link :href="route('requisition.index')" :active="request()->routeIs('requisition.index')">
+                    <!-- <x-nav-link :href="route('requisition.index')" :active="request()->routeIs('requisition.index')">
                         {{ __('Requisition') }}
+                    </x-nav-link> -->
+                    @if(Auth::user()->isInUnit(['IT & Social Media', 'Response Team']))
+                    <x-nav-link :href="route('report.attendance')" :active="request()->routeIs('report.attendance')">
+                        {{ __('Attendance Report') }}
                     </x-nav-link>
+                    @endif
                 </div>
             </div>
 
@@ -55,9 +60,15 @@
                         </x-dropdown-link>
                         @endif
 
-                        <x-dropdown-link :href="route('requisition.index')">
+                        <!-- <x-dropdown-link :href="route('requisition.index')">
                                 {{ __('Requisition') }}
+                        </x-dropdown-link> -->
+
+                        @if(Auth::user()->isInUnit(['IT & Social Media', 'Response Team']))
+                        <x-dropdown-link :href="route('report.attendance')">
+                                {{ __('Attendance Report') }}
                         </x-dropdown-link>
+                        @endif
 
                         <!-- Authentication -->
                         <form method="POST" action="{{ route('logout') }}">
@@ -106,16 +117,24 @@
                 </div>
             </div>
 
-            <div class="px-4 mt-3">
+            <!-- <div class="px-4 mt-3">
                 <div class="font-medium text-base text-gray-800">
                     <a href="{{route('requisition.index')}}">{{ __('Requisition') }}</a>
                 </div>
-            </div>
+            </div> -->
 
             @if(Auth::user()->isInUnit(['IT & Social Media', 'Response Team']))
             <div class="px-4 mt-3">
                 <div class="font-medium text-base text-gray-800">
                     <a href="{{route('user.index')}}">{{ __('User Management') }}</a>
+                </div>
+            </div>
+            @endif
+
+            @if(Auth::user()->isInUnit(['IT & Social Media', 'Response Team']))
+            <div class="px-4 mt-3">
+                <div class="font-medium text-base text-gray-800">
+                    <a href="{{route('report.attendance')}}">{{ __('Attendance Report') }}</a>
                 </div>
             </div>
             @endif

@@ -38,7 +38,7 @@
                                     <th>Units</th>
                                     <!-- <th>Unique Id</th> -->
                                     <th></th>
-                                    <th></th>
+                                    <!-- <th></th> -->
                                 </tr>
                             </thead>
                             <tbody>
@@ -56,9 +56,9 @@
                                     <td>
                                         <a href="{{route('user.edit', ['user_id' => $user->id])}}" style="font-size:12px" >Edit</a>
                                     </td>
-                                    <td>
+                                    <!-- <td>
                                         <a href="{{route('user.delete', ['user_id' => $user->id])}}" style="font-size:12px" >Delete</a>
-                                    </td>
+                                    </td> -->
                                 </tr>
                                 @endforeach
                             </tbody>
