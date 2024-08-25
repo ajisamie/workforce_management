@@ -6,6 +6,7 @@
     </script>
     <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
 <x-app-layout>
+<meta name="csrf-token" content="{{ csrf_token() }}">
     <x-slot name="header">
         <h2 class="font-semibold text-xl text-gray-800 leading-tight">
         @if($modify) Edit @else New @endif {{ __('Requisition') }}
@@ -92,8 +93,18 @@
                             </div>
 
                             <div>
+                                <table id="documents" style="width:30%">
+                                    <tbody>
+                                        @foreach($current_requisition->documents as $key => $document)
+                                            <tr>
+                                                <td><a target='_blank' href="{{URL::to('/')}}/{{$document->document_path}}">File {{++$key}}</a> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Delete</td>
+                                            </tr>
+                                        @endforeach
+                                    </tbody>
+                                </table>
+                                <br />
                                 <x-label for="files" :value="__('Select files:')" />
-                                <input type="file" id="files" name="files[]" multiple>
+                                <input type="file" id="files" name="files">
                             </div>
 
 
@@ -101,7 +112,7 @@
                     </div>
                     <div class="p-6 bg-white border-b border-gray-200">
                         <button onclick="history.back()" type="button">Cancel</button> &nbsp;&nbsp;
-                        <button name="save" type="submit">Save Changes</button>
+                        <button name="save" type="submit">Save Changes</button> &nbsp;&nbsp;
                         <button name="submit" type="submit">Submit</button>
                     </div>
                 </form>
@@ -141,4 +152,75 @@
         console.log(row);
         row.remove();
     }
+
+    $(document).ready(function (e) {
+        $.ajaxSetup({
+            headers: {
+                'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+            }
+        });
+
+        $('#files').on('change', (function(e) {
+            e.preventDefault();
+            var formData = new FormData();
+            var requisition_id = "{{$current_requisition->id}}";
+            var formUrl = "{{ route('requisition.upload_file') }}";
+            formData.append('files', $(this).prop('files')[0]);
+            formData.append('requisition_id', requisition_id);
+
+            // console.log(formData);return;
+
+            $.ajax({
+                type: 'POST',
+                url: formUrl,
+                data: formData,
+                cache: false,
+                contentType: false,
+                processData: false,
+                success: function(data) {
+                    console.log("success");
+                    console.log(data);
+
+                    if(data){
+
+                        var tableRef = document.getElementById('documents').getElementsByTagName('tbody')[0];
+
+                        var newRow = tableRef.insertRow(tableRef.rows.length);
+                        var myHtmlContent = "<a target='_blank' href='{{URL::to('/')}}/"+data+"'>File "+tableRef.rows.length+"</a> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Delete";
+                        newRow.innerHTML = myHtmlContent;
+                    }
+                },
+                error: function(data) {
+                    if(data && data.responseJSON && data.responseJSON['errors'] && data.responseJSON['errors']['files'] && data.responseJSON['errors']['files'][0]){
+                        alert(data.responseJSON['errors']['files'][0]);
+                    }
+                }
+            });
+        }));
+    });
+
+    // $(document).ready(function (e) {
+    //     $('#files').on('change',(function(e) {
+    //         e.preventDefault();
+    //         var formData = $(this).prop('files')[0];
+    //         var formUrl = "{{route('requisition.upload_file') }}";
+
+    //         $.ajax({
+    //             type:'POST',
+    //             url: formUrl,
+    //             data:formData,
+    //             cache:false,
+    //             contentType: false,
+    //             processData: false,
+    //             success:function(data){
+    //                 console.log("success");
+    //                 console.log(data);
+    //             },
+    //             error: function(data){
+    //                 console.log("error");
+    //                 console.log(data);
+    //             }
+    //         });
+    //     }));
+    // });
 </script>

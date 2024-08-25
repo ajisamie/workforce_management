@@ -43,4 +43,9 @@ class Requisition extends Model
     {
         return $this->hasMany('App\Models\RequisitionItem', 'requisition_id', 'id');
     }
+
+    public function documents()
+    {
+        return $this->hasMany('App\Models\RequisitionDocument', 'requisition_id', 'id');
+    }
 }

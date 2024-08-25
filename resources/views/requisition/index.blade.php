@@ -156,6 +156,16 @@
                                                                 @endforeach
                                                             </tbody>
                                                         </table>
+
+                                                        <table id="documents" class="table mt-4" style="width:100%">
+                                                            <tbody>
+                                                                @foreach($requisition->documents as $key => $document)
+                                                                    <tr>
+                                                                        <td><a target='_blank' href="{{URL::to('/')}}/{{$document->document_path}}"><img style="width:100px; height:auto" src="{{URL::to('/')}}/{{$document->document_path}}" /></a></td>
+                                                                    </tr>
+                                                                @endforeach
+                                                            </tbody>
+                                                        </table>
                                                     </div>
                                                 </div>
                                                 </div>

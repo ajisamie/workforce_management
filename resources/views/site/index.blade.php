@@ -25,7 +25,7 @@
     </div>
     @endif
 
-    @if($logged_in_user->isInUnit(['IT & Social Media', 'Response Team']))
+    @if($logged_in_user->isInUnit(['IT Team', 'Response Team']))
     <div class="py-12">
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
             <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">

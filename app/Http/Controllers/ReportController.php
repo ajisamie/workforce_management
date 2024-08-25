@@ -7,6 +7,8 @@ use App\Models\Unit;
 use Illuminate\Support\Facades\Auth;
 use Session;
 use DateTime;
+use DB;
+use App\Models\Attendance;
 
 class ReportController extends Controller
 {
@@ -14,16 +16,25 @@ class ReportController extends Controller
     {
         $data = [];
         $data['logged_in_user'] = Auth::user();
-        if(!$data['logged_in_user']->isInUnit(['IT & Social Media', 'Response Team'])){
+        if(!$data['logged_in_user']->isInUnit(['IT Team', 'Response Team'])){
             abort('403');
         }
-        $data['date_taken'] = date("Y-m-d"); //'2024-07-07';
+        $data['date_taken'] = date("Y-m-d");
         if( $request->isMethod('post') ){
             $data['date_taken'] = $request->input('date_taken');
-            $myDateTime = DateTime::createFromFormat('Y-m-d', $data['date_taken']);
-            $newDateString = $myDateTime->format(DATE_COOKIE);
-            Session::flash('success', 'Attendance updated for '.$newDateString.'!');
         }
+        $taken_attendance_array = DB::select(DB::raw("SELECT DISTINCT(units.name) FROM `attendances` inner join user_units on
+        attendances.created_by = user_units.user_id inner join units on units.id = user_units.unit_id where attendances.date_taken = '".$data['date_taken']."';"));
+
+        $data['taken_attendance_array'] = [];
+        foreach($taken_attendance_array as $taken_attendance){
+            $data['taken_attendance_array'][] = $taken_attendance->name;
+        }
+
+        $data['attendances'] = Attendance::selectRaw('Distinct unit_id, COUNT(unit_id) AS no_of_records, SUM(is_present) AS total_present')
+        ->where('date_taken', '=', $data['date_taken'])
+        ->groupBy('unit_id')->get();
+
         $data['units'] = Unit::orderby('name', 'asc')->get();
         return view('report.attendance', $data);
     }

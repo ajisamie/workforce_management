@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use App\Models\Requisition;
 use App\Models\RequisitionItem;
+use App\Models\RequisitionDocument;
 use App\Models\Unit;
 use Carbon\Carbon;
 use Session;
@@ -17,6 +18,25 @@ class RequisitionController extends Controller
         $data = [];
         $data['logged_in_user'] = Auth::user();
         $data['requisitions'] = Requisition::orderby('created_at', 'desc')->get();
+
+        $units = Auth::user()->units;
+        $units_array = [];
+
+        foreach($units as $unit){
+            $units_array[] = $unit->id;
+        }
+
+
+        // $data['requisitions'] = Requisition::whereIn('created_for', $units_array)->orderby('created_at', 'desc')->get();
+
+        // echo "<pre>";
+        // print_r($units_array);die();
+
+        //HOD
+        //Team Lead
+        //Admin
+        //Procurement
+        //Finance
         return view('requisition.index', $data);
     }
 
@@ -213,5 +233,28 @@ class RequisitionController extends Controller
         return redirect()->route('requisition.index')->with('success','Requisition '.$message.' successfully.');
 
         return view('requisition.index', $data);
+    }
+
+    public function upload_file(Request $request){
+
+        $this->validate($request, [
+            'files' => 'required|mimes:jpeg,png,jpg,gif,pdf|max:4096',
+        ]);
+
+        if($request->hasFile('files')){
+            $image = $request->file('files');
+            $name = time().'.'.$image->getClientOriginalExtension();
+            $destinationPath = 'uploads/requisition_files/';
+            if($image->move($destinationPath, $name)){
+                $requisition_document = new RequisitionDocument();
+                $requisition_document->requisition_id = $request->input('requisition_id');
+                $requisition_document->document_path = $destinationPath.$name;
+                $requisition_document->save();
+            }
+
+            return $destinationPath.$name;
+        }
+
+        return;
     }
 }
