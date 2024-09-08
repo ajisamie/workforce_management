@@ -29,15 +29,16 @@
 
                     <p style="margin-bottom:10px"><span class="float-right"><a class="btn btn-primary" href="{{ route('user.create') }}">New +</a></span></p>
                     <div style="overflow-x:scroll;">
-                        <table id="example" class="table table-striped" style="width:100%">
+                        <table id="users" class="table table-striped" style="width:100%">
                             <thead>
                                 <tr>
                                     <td></td>
                                     <th>Name</th>
                                     <th>Phone</th>
                                     <th>Units</th>
-                                    <th>Unique Id</th>
-                                    <th>Actions</th>
+                                    <!-- <th>Unique Id</th> -->
+                                    <th></th>
+                                    <!-- <th></th> -->
                                 </tr>
                             </thead>
                             <tbody>
@@ -51,11 +52,13 @@
                                         <b>{{$unit->name}}</b> ({{App\Models\UnitRole::find($unit->pivot->unit_role_id)->name}}),
                                         @endforeach
                                     </td>
-                                    <td>{{$user->id}}</td>
+                                    <!-- <td>{{$user->id}}</td> -->
                                     <td>
                                         <a href="{{route('user.edit', ['user_id' => $user->id])}}" style="font-size:12px" >Edit</a>
-                                        <a href="{{route('user.delete', ['user_id' => $user->id])}}" style="font-size:12px" >Delete</a>
                                     </td>
+                                    <!-- <td>
+                                        <a href="{{route('user.delete', ['user_id' => $user->id])}}" style="font-size:12px" >Delete</a>
+                                    </td> -->
                                 </tr>
                                 @endforeach
                             </tbody>
@@ -75,5 +78,8 @@
 <script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
 <script src="https://cdn.datatables.net/1.13.7/js/dataTables.bootstrap5.min.js"></script>
 <script>
-    new DataTable('#example');
+    // new DataTable('#example');
+    $('#users').dataTable( {
+        "pageLength": 25
+    } );
 </script>

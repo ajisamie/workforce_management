@@ -29,27 +29,29 @@
                     </div>
                 @endif
 
-                <p style="margin-bottom:10px"><span class="float-right"><a class="btn btn-primary" href="{{ route('attendance.create') }}">New +</a></span></p>
-                    <div style="overflow-x:scroll;">
-                        <table class="table table-striped" style="width:100%;"  class="w-full text-sm text-left text-gray-500 dark:text-gray-400">
-                            <tr>
-                                <th style="text-align:left; width:5%"></th>
-                                <th style="text-align:left; width:30%">Date taken</th>
-                                <th style="text-align:left; width:20%">Total members</th>
-                                <th style="text-align:left; width:20%">Number present</th>
-                                <th style="text-align:left; width:25%">Number absent</th>
-                            </tr>
-                            @foreach($attendances as $key=> $attendance)
-                            <tr>
-                                <td style="padding:5px">{{++$key}}</td>
-                                <td><a style="text-decoration:underline" href="{{ route('attendance.edit', ['date_taken' => $attendance->date_taken]) }}">{{$attendance->date_taken}}</a></td>
-                                <td>{{$attendance->no_of_records}}</td>
-                                <td>{{$attendance->total_present}}</td>
-                                <td>{{$attendance->no_of_records - $attendance->total_present}}</td>
-                            </tr>
-                            @endforeach
-                        </table>
-                    </div>
+                @foreach($logged_in_user->units as $unit)
+                <p style="margin-bottom:10px"><span class="float-right"><a class="btn btn-primary" href="{{ route('attendance.create', ['unit_id' => $unit->id]) }}">New attendance for {{$unit->name}} +</a></span></p>
+                <div style="overflow-x:scroll; margin-bottom:30px">
+                    <table class="table table-striped" style="width:100%;"  class="w-full text-sm text-left text-gray-500 dark:text-gray-400">
+                        <tr>
+                            <th style="text-align:left; width:5%"></th>
+                            <th style="text-align:left; width:35%">Date taken</th>
+                            <th style="text-align:left; width:20%">Total members</th>
+                            <th style="text-align:left; width:20%">Number present</th>
+                            <th style="text-align:left; width:20%">Number absent</th>
+                        </tr>
+                        @foreach($unit->attendances->sortByDesc('date_taken')->groupby('date_taken') as $key=> $attendance)
+                        <tr>
+                            <td style="padding:5px"></td>
+                            <td><a style="text-decoration:underline" href="{{ route('attendance.edit', ['date_taken' => $attendance->first()['date_taken'], 'unit_id' => $unit->id] ) }}">{{$attendance->first()['date_taken']}}</a></td>
+                            <td>{{COUNT($attendance)}}</td>
+                            <td>{{$attendance->sum('is_present')}}</td>
+                            <td>{{COUNT($attendance) - $attendance->sum('is_present')}}</td>
+                        </tr>
+                        @endforeach
+                    </table>
+                </div>
+                @endforeach
                 </div>
             </div>
         </div>

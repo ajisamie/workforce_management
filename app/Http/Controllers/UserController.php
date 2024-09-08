@@ -17,7 +17,7 @@ class UserController extends Controller
     {
         $data = [];
         $data['logged_in_user'] = Auth::user();
-        if(!$data['logged_in_user']->isInUnit(['IT & Social Media', 'Response Team'])){
+        if(!$data['logged_in_user']->isInUnit(['IT Team', 'Response Team'])){
             abort('403');
         }
         $data['users'] = User::orderby('name', 'asc')->get();
@@ -38,7 +38,7 @@ class UserController extends Controller
         $data['email'] = "";
         $data['can_take_attendance'] = "";
 
-        if(!$data['logged_in_user']->isInUnit(['IT & Social Media', 'Response Team'])){
+        if(!$data['logged_in_user']->isInUnit(['IT Team', 'Response Team'])){
             abort('403');
         }
 
@@ -94,7 +94,7 @@ class UserController extends Controller
         $data['can_take_attendance'] = $current_user->can_take_attendance;
         $data['current_user'] = $current_user;
 
-        if(!$data['logged_in_user']->isInUnit(['IT & Social Media', 'Response Team'])){
+        if(!$data['logged_in_user']->isInUnit(['IT Team', 'Response Team'])){
             abort('403');
         }
 
@@ -139,7 +139,7 @@ class UserController extends Controller
     {
         $data = [];
         $data['logged_in_user'] = Auth::user();
-        if(!$data['logged_in_user']->isInUnit(['IT & Social Media', 'Response Team'])){
+        if(!$data['logged_in_user']->isInUnit(['IT Team', 'Response Team'])){
             abort('403');
         }
         $deleted_user = User::find($user_id)->delete();

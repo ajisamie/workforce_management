@@ -18,4 +18,9 @@ class Attendance extends Model
     {
         return $this->belongsTo('App\Models\ReasonForAbsence', 'reason_for_absence_id', 'id');
     }
+
+    public function unit()
+    {
+        return $this->belongsTo('App\Models\Unit', 'unit_id', 'id');
+    }
 }

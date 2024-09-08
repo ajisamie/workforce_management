@@ -18,9 +18,17 @@
                     <x-nav-link :href="route('attendance.index')" :active="request()->routeIs('attendance.index')">
                         {{ __('Attendance') }}
                     </x-nav-link>
-                    @if(Auth::user()->isInUnit(['IT & Social Media', 'Response Team']))
+                    @if(Auth::user()->isInUnit(['IT Team', 'Response Team']))
                     <x-nav-link :href="route('user.index')" :active="request()->routeIs('user.index')">
                         {{ __('User Management') }}
+                    </x-nav-link>
+                    @endif
+                    <!-- <x-nav-link :href="route('requisition.index')" :active="request()->routeIs('requisition.index')">
+                        {{ __('Requisition') }}
+                    </x-nav-link> -->
+                    @if(Auth::user()->isInUnit(['IT Team', 'Response Team']))
+                    <x-nav-link :href="route('report.attendance')" :active="request()->routeIs('report.attendance')">
+                        {{ __('Attendance Report') }}
                     </x-nav-link>
                     @endif
                 </div>
@@ -46,9 +54,19 @@
                                 {{ __('Attendance') }}
                         </x-dropdown-link>
 
-                        @if(Auth::user()->isInUnit(['IT & Social Media', 'Response Team']))
+                        @if(Auth::user()->isInUnit(['IT Team', 'Response Team']))
                         <x-dropdown-link :href="route('user.index')">
                                 {{ __('User Management') }}
+                        </x-dropdown-link>
+                        @endif
+
+                        <!-- <x-dropdown-link :href="route('requisition.index')">
+                                {{ __('Requisition') }}
+                        </x-dropdown-link> -->
+
+                        @if(Auth::user()->isInUnit(['IT Team', 'Response Team']))
+                        <x-dropdown-link :href="route('report.attendance')">
+                                {{ __('Attendance Report') }}
                         </x-dropdown-link>
                         @endif
 
@@ -99,10 +117,24 @@
                 </div>
             </div>
 
-            @if(Auth::user()->isInUnit(['IT & Social Media', 'Response Team']))
+            <!-- <div class="px-4 mt-3">
+                <div class="font-medium text-base text-gray-800">
+                    <a href="{{route('requisition.index')}}">{{ __('Requisition') }}</a>
+                </div>
+            </div> -->
+
+            @if(Auth::user()->isInUnit(['IT Team', 'Response Team']))
             <div class="px-4 mt-3">
                 <div class="font-medium text-base text-gray-800">
                     <a href="{{route('user.index')}}">{{ __('User Management') }}</a>
+                </div>
+            </div>
+            @endif
+
+            @if(Auth::user()->isInUnit(['IT Team', 'Response Team']))
+            <div class="px-4 mt-3">
+                <div class="font-medium text-base text-gray-800">
+                    <a href="{{route('report.attendance')}}">{{ __('Attendance Report') }}</a>
                 </div>
             </div>
             @endif
