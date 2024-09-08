@@ -30,10 +30,10 @@ Route::get('/dashboard', function () {
 Route::middleware('auth')->group(function () {
     Route::get('dashboard', [SiteController::class, 'index'])->name('dashboard');
     Route::get('attendance/index', [AttendanceController::class, 'index'])->name('attendance.index');
-    Route::get('attendance/create', [AttendanceController::class, 'create'])->name('attendance.create');
-    Route::post('attendance/create', [AttendanceController::class, 'create'])->name('attendance.create');
-    Route::get('attendance/edit/{date_taken}', [AttendanceController::class, 'edit'])->name('attendance.edit');
-    Route::post('attendance/edit/{date_taken}', [AttendanceController::class, 'edit'])->name('attendance.edit');
+    Route::get('attendance/create/{unit_id}', [AttendanceController::class, 'create'])->name('attendance.create');
+    Route::post('attendance/create/{unit_id}', [AttendanceController::class, 'create'])->name('attendance.create');
+    Route::get('attendance/edit/{date_taken}/{unit_id}', [AttendanceController::class, 'edit'])->name('attendance.edit');
+    Route::post('attendance/edit/{date_taken}/{unit_id}', [AttendanceController::class, 'edit'])->name('attendance.edit');
     Route::get('user/index', [UserController::class, 'index'])->name('user.index');
     Route::get('user/create', [UserController::class, 'create'])->name('user.create');
     Route::post('user/create', [UserController::class, 'create'])->name('user.create');

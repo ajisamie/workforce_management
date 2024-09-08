@@ -38,7 +38,7 @@
                                     <div class="col col-sm-1">{{++$key}}</div>
                                     <div class="col col-sm-7"><a style="cursor:pointer;text-decoration:underline" data-bs-toggle="collapse" data-bs-target="#collapse<?php echo $key; ?>" aria-expanded="true" aria-controls="collapse<?php echo $key; ?>" style="text-decoration:underline" >{{$unit->name}}</a></div>
                                     <div class="col col-sm-2">
-                                        @if(in_array($unit->name, $taken_attendance_array))
+                                        @if(in_array($unit->id, $taken_attendance_array))
                                         <span class="badge rounded-pill text-bg-success"><i class="fa fa-check"></i></span>
                                         @endif
                                     </div>
@@ -61,8 +61,8 @@
                                                 <td>{{$user->name}}</td>
                                                 <td>{{$user['phone_number']}}</td>
                                                 <td>
-                                                    @if($user->attendances->where('date_taken', $date_taken)->first())
-                                                        @if($user->attendances->where('date_taken', $date_taken)->first()['is_present'])
+                                                    @if($user->attendances->where('date_taken', $date_taken)->where('unit_id', $unit->id)->first())
+                                                        @if($user->attendances->where('date_taken', $date_taken)->where('unit_id', $unit->id)->first()['is_present'])
                                                         <span class="badge rounded-pill text-bg-success">present</span>
                                                         @else
                                                         <span class="badge rounded-pill text-bg-danger">absent</span>
@@ -70,15 +70,15 @@
                                                     @endif
                                                 </td>
                                                 <td>
-                                                    @if($user->attendances->where('date_taken', $date_taken)->first())
-                                                    @if($user->attendances->where('date_taken', $date_taken)->first()->reason_for_absence)
-                                                        {{$user->attendances->where('date_taken', $date_taken)->first()->reason_for_absence->name}}
+                                                    @if($user->attendances->where('date_taken', $date_taken)->where('unit_id', $unit->id)->first())
+                                                    @if($user->attendances->where('date_taken', $date_taken)->where('unit_id', $unit->id)->first()->reason_for_absence)
+                                                        {{$user->attendances->where('date_taken', $date_taken)->where('unit_id', $unit->id)->first()->reason_for_absence->name}}
                                                     @endif
                                                     @endif
                                                 </td>
                                                 <td>
-                                                    @if($user->attendances->where('date_taken', $date_taken)->first())
-                                                        {{$user->attendances->where('date_taken', $date_taken)->first()['comment']}}
+                                                    @if($user->attendances->where('date_taken', $date_taken)->where('unit_id', $unit->id)->first())
+                                                        {{$user->attendances->where('date_taken', $date_taken)->where('unit_id', $unit->id)->first()['comment']}}
                                                     @endif
                                                 </td>
                                             </tr>
@@ -100,7 +100,7 @@
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
             <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
                 <div class="p-6 bg-white border-b border-gray-200">
-                    <h3>Date taken {{$date_taken}}</h3>
+                    <h3>Date taken <b>{{$date_taken}} </b> <br /><br />@if($total)<b>{{COUNT($total)}}</b> Workers, <b>{{$total->sum('is_present')}}</b> Present and <b>{{COUNT($total) - $total->sum('is_present')}}</b> Absent @endif</h3>
                     <br />
                     <div style="overflow-x:scroll;">
                         <table class="table table-striped" style="width:100%;"  class="w-full text-sm text-left text-gray-500 dark:text-gray-400">

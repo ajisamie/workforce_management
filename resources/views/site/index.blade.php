@@ -11,21 +11,19 @@
         </h2>
     </x-slot>
 
-    @if($logged_in_user->can_take_attendance)
     <div class="py-12">
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
             <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
                 <div class="p-6 bg-white border-b border-gray-200">
                     <div class="row">
-                    <div class="col col-sm-6">You're logged in!</div> <div class="col col-sm-6"><a href="{{route('attendance.create')}}" class="btn btn-primary">Take Attendance</a></div>
+                    <div class="col col-sm-6">You're logged in!</div> <div class="col col-sm-6"></div>
                     </div>
                 </div>
             </div>
         </div>
     </div>
-    @endif
 
-    @if($logged_in_user->isInUnit(['IT Team', 'Response Team']))
+    @if($logged_in_user->isInUnit(['']))
     <div class="py-12">
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
             <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
