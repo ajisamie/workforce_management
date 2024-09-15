@@ -31,6 +31,7 @@
                                         </thead>
                                         <tbody>
                                         @foreach($user_units as $key => $user_unit)
+                                        @if($user_unit && $user_unit->user)
                                         <tr class="bg-white ">
                                             <td>{{++$key}}</td>
                                             <td>{{$user_unit->user->name}} <input type="hidden" name="users[]" value="{{$user_unit->user->id}}" /></td>
@@ -57,6 +58,7 @@
                                             <td><input type="text" name="comments[]" value="@if($modify)@if($user_unit->user->attendances->where('date_taken', $date_taken)->where('unit_id', $unit_id)->first() !== null) {{$user_unit->user->attendances->where('date_taken', $date_taken)->where('unit_id', $unit_id)->first()['comment'] }} @endif @endif" /></td>
 
                                         </tr>
+                                        @endif
                                         @endforeach
                                         </tbody>
                                     </table>
