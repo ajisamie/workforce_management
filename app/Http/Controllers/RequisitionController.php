@@ -10,6 +10,8 @@ use App\Models\RequisitionDocument;
 use App\Models\Unit;
 use Carbon\Carbon;
 use Session;
+use Illuminate\Support\Facades\File;
+
 
 class RequisitionController extends Controller
 {
@@ -44,12 +46,6 @@ class RequisitionController extends Controller
     {
         $data = [];
         $data['logged_in_user'] = Auth::user();
-        // $data['modify'] = 0;
-        // $data['units'] = Unit::orderby('name', 'asc')->get();
-
-        // $data['disbursement_account'] = "";
-        // $data['disbursement_bank'] = "";
-        // $data['created_for'] = "";
 
         $requisition = new Requisition();
         $requisition->disbursement_bank = "";
@@ -58,40 +54,6 @@ class RequisitionController extends Controller
         $requisition->save();
         $requisition->refresh();
 
-        // if( $request->isMethod('post') ){
-        //     $request->validate([
-        //         'unit' => 'required',
-        //         'disbursement_bank' => 'required|max:255',
-        //         'disbursement_account' => 'required|max:255',
-        //         'description' => 'required|array|min:1',
-        //         'description.*' => 'required',
-        //         // 'files' => 'required',
-        //         'files.*' => 'mimes:jpeg,jpg,png,pdf|max:20000'
-        //     ],
-        //     [
-        //         'description.*.required' => 'You need to enter at least one requisition item.',
-        //         'files.*.max' => 'Sorry! Maximum allowed size for a file is 20MB',
-        //         'files.*.mimes' => 'Only jpeg, jpg, png and pdf files are allowed',
-        //     ]);
-
-        //     $descriptions = $request->input('description')? $request->input('description') : [];
-        //     $quantities = $request->input('quantity')? $request->input('quantity') : [];
-        //     $rates = $request->input('rate')? $request->input('rate') : [];
-        //     $amounts = $request->input('amount')? $request->input('amount') : [];
-
-        //     for($i = 0; $i < count($descriptions); $i ++){
-        //         $requisition_item = new RequisitionItem();
-        //         $requisition_item->requisition_id = $requisition->id;
-        //         $requisition_item->description = $descriptions[$i];
-        //         $requisition_item->quantity = $quantities[$i];
-        //         $requisition_item->rate = $rates[$i];
-        //         $requisition_item->amount = $amounts[$i];
-        //         $requisition_item->save();
-        //     }
-
-        //     return redirect()->route('requisition.index')->with('success','Requisition created successfully.');
-        // }
-        // return view('requisition.form', $data);
         return redirect()->route('requisition.edit', ['requisition_id' => $requisition->id]);
     }
 
@@ -245,14 +207,32 @@ class RequisitionController extends Controller
             $image = $request->file('files');
             $name = time().'.'.$image->getClientOriginalExtension();
             $destinationPath = 'uploads/requisition_files/';
+            $requisition_document = new RequisitionDocument();
             if($image->move($destinationPath, $name)){
-                $requisition_document = new RequisitionDocument();
                 $requisition_document->requisition_id = $request->input('requisition_id');
                 $requisition_document->document_path = $destinationPath.$name;
+                $requisition_document->name = $name;
                 $requisition_document->save();
             }
+            $requisition_document->refresh();
 
-            return $destinationPath.$name;
+            return [$destinationPath.$name, $requisition_document->id, $requisition_document->requisition_id];
+        }
+
+        return;
+    }
+
+    public function delete_file(Request $request){
+
+        $file_id = $request->input('file_id');
+        $requisition_id = $request->input('requisition_id');
+
+        if($file_id){
+            $requisition_document = RequisitionDocument::find($file_id);
+            if($requisition_document->delete()){
+                File::delete($requisition_document->document_path);
+            }
+            echo true;
         }
 
         return;

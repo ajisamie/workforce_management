@@ -88,7 +88,7 @@
                                 </tr>
                             </table>
 
-                            <div class="p-6">
+                            <div style="padding-top:1.6rem">
                                 <button onclick="insertRow()" type="button">Add row</button>
                             </div>
 
@@ -96,8 +96,15 @@
                                 <table id="documents" style="width:30%">
                                     <tbody>
                                         @foreach($current_requisition->documents as $key => $document)
-                                            <tr>
-                                                <td><a target='_blank' href="{{URL::to('/')}}/{{$document->document_path}}">File {{++$key}}</a> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Delete</td>
+                                            <tr id="row{{$document->id}}">
+                                                <td><a target='_blank' href="{{URL::to('/')}}/{{$document->document_path}}">File {{++$key}}</a>
+                                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                                                <a href="{{ route('requisition.delete_file') }}"
+                                                onclick="event.preventDefault();
+                                                document.getElementById('file_id').value = '{{$document->id}}';
+                                                document.getElementById('row_id').value = 'row{{$document->id}}';
+                                                document.getElementById('requisition_id').value = '{{$document->requisition_id}}';
+                                                document.getElementById('doc-delete-form-submit').click();">Delete</a></td>
                                             </tr>
                                         @endforeach
                                     </tbody>
@@ -120,6 +127,13 @@
         </div>
     </div>
 </x-app-layout>
+<form id="doc-delete-form" action="{{ route('requisition.delete_file') }}" method="POST" style="display: none;">
+    @csrf
+    <input type="hidden" id="file_id" name="file_id" />
+    <input type="hidden" id="requisition_id" name="requisition_id" />
+    <input type="hidden" id="row_id" name="row_id" />
+    <input type="submit" id="doc-delete-form-submit" />
+</form>
 
 <script>
     function insertRow(){
@@ -160,6 +174,33 @@
             }
         });
 
+        $( '#doc-delete-form' ).on( 'submit', function(e) {
+            e.preventDefault();
+            const url = "{{ route('requisition.delete_file') }}";
+
+            var file_id = $(this).find('input[name=file_id]').val();
+            var requisition_id = $(this).find('input[name=requisition_id]').val();
+            var row_id = $(this).find('input[name=row_id]').val();
+            let cell = document.getElementById(row_id);
+            var formData = new FormData();
+            formData.append('file_id', file_id);
+            formData.append('requisition_id', requisition_id);
+
+            $.ajax({
+                type: "POST",
+                url: url,
+                data: formData,
+                cache: false,
+                contentType: false,
+                processData: false,
+            }).done(function( response ) {
+                if(response){
+                    deleteRow(cell);
+                }
+            });
+
+        });
+
         $('#files').on('change', (function(e) {
             e.preventDefault();
             var formData = new FormData();
@@ -181,12 +222,33 @@
                     console.log("success");
                     console.log(data);
 
-                    if(data){
+                    if(data[0]){
 
                         var tableRef = document.getElementById('documents').getElementsByTagName('tbody')[0];
 
                         var newRow = tableRef.insertRow(tableRef.rows.length);
-                        var myHtmlContent = "<a target='_blank' href='{{URL::to('/')}}/"+data+"'>File "+tableRef.rows.length+"</a> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Delete";
+
+                        const fileId = data[1]; // Replace with your actual file ID
+                        const requisitionId = data[2]; // Replace with your actual requisition ID
+                        newRow.id = "row"+fileId;
+
+                        const delete_endpoint = "{{ route('requisition.delete_file') }}";
+
+
+
+                        var myHtmlContent = "<a target='_blank' href='{{URL::to('/')}}/"+data[0]+"'>File "+tableRef.rows.length+"</a> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <a href="+delete_endpoint+">Delete</a>";
+                        var myHtmlContent = `
+                            <a target='_blank' href='{{ URL::to('/') }}/${data[0]}'>File ${tableRef.rows.length}</a>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                            <a href="${delete_endpoint}" onclick="
+                                event.preventDefault();
+                                document.getElementById('file_id').value = ${fileId};
+                                document.getElementById('row_id').value = 'row${fileId}';
+                                document.getElementById('requisition_id').value = ${requisitionId};
+                                document.getElementById('doc-delete-form-submit').click();">
+                                Delete
+                            </a>
+                        `;
                         newRow.innerHTML = myHtmlContent;
                     }
                 },
@@ -198,29 +260,4 @@
             });
         }));
     });
-
-    // $(document).ready(function (e) {
-    //     $('#files').on('change',(function(e) {
-    //         e.preventDefault();
-    //         var formData = $(this).prop('files')[0];
-    //         var formUrl = "{{route('requisition.upload_file') }}";
-
-    //         $.ajax({
-    //             type:'POST',
-    //             url: formUrl,
-    //             data:formData,
-    //             cache:false,
-    //             contentType: false,
-    //             processData: false,
-    //             success:function(data){
-    //                 console.log("success");
-    //                 console.log(data);
-    //             },
-    //             error: function(data){
-    //                 console.log("error");
-    //                 console.log(data);
-    //             }
-    //         });
-    //     }));
-    // });
 </script>
