@@ -45,9 +45,10 @@
                                 <div class="accordion-item">
                                     <div class="row" style="padding:10px; background:grey; color:white">
                                         <div class="col col-sm-1">{{++$key}}</div>
-                                        <div class="col col-sm-7"><a style="cursor:pointer;text-decoration:underline" data-bs-toggle="collapse" data-bs-target="#collapse<?php echo $key; ?>" aria-expanded="true" aria-controls="collapse<?php echo $key; ?>" style="text-decoration:underline" >@if($requisition->unit){{$requisition->unit->name}}@else No Unit @endif</a></div>
+                                        <div class="col col-sm-5"><a style="cursor:pointer;text-decoration:underline" data-bs-toggle="collapse" data-bs-target="#collapse<?php echo $key; ?>" aria-expanded="true" aria-controls="collapse<?php echo $key; ?>" style="text-decoration:underline" >@if($requisition->unit){{$requisition->unit->name}}@else No Unit @endif</a></div>
                                         <div class="col col-sm-3">Created on {{$requisition->created_at}}</div>
-                                        <div class="col col-sm-1">@if(!isset($requisition->confirmed_by))<a href="{{route('requisition.edit', ['requisition_id' => $requisition->id])}}" style="font-size:14px" >Edit</a>@endif</div>
+                                        <div class="col col-sm-1">@if($requisition->submitted == 0)<a href="{{route('requisition.edit', ['requisition_id' => $requisition->id])}}" style="font-size:14px" >Edit</a>@endif</div>
+                                        <div class="col col-sm-1">@if($requisition->submitted == 0)<a href="{{route('requisition.delete', ['requisition_id' => $requisition->id])}}" style="font-size:14px" >Delete</a>@endif</div>
                                     </div>
                                     <div id="collapse<?php echo $key; ?>" class="accordion-collapse collapse" aria-labelledby="headingOne" data-bs-parent="#accordionExample">
                                     <div class="accordion-body">
@@ -70,7 +71,7 @@
                                                     <td><b>Confirmed (Team Lead):</b>
                                                     @if($requisition->unit)
                                                     @if(!isset($requisition->confirmed_by) && Auth::user()->hasUnitRole('Team Lead') && Auth::user()->isInUnit([$requisition->unit->name]))
-                                                    <a href="{{route('requisition.update_status', ['requisition_id' => $requisition->id, 'status' => 'confirm'])}}" style="font-size:14px" class="blink_text" >Confirm</a>
+                                                    <a href="{{route('requisition.update_status', ['requisition_id' => $requisition->id, 'status' => 'confirm'])}}" style="font-size:14px; color:red" class="blink_text" >Confirm</a>
                                                     @endif
                                                     @if(isset($requisition->confirmed_by))
                                                     {{$requisition->confirmer->name}}
@@ -80,8 +81,8 @@
                                                 </tr>
                                                 <tr>
                                                     <td><b>Approved (Admin):</b>
-                                                    @if(isset($requisition->confirmed_by) && !isset($requisition->approved_by) && Auth::user()->hasUnitRole('Team Lead') && Auth::user()->isInUnit(['Admin']))
-                                                    <a href="{{route('requisition.update_status', ['requisition_id' => $requisition->id, 'status' => 'approve'])}}" style="font-size:14px" class="blink_text" >Approve</a>
+                                                    @if(isset($requisition->confirmed_by) && !isset($requisition->approved_by) && Auth::user()->hasUnitRole(['HOD', 'Team Lead']) && Auth::user()->isInUnitId([1]))
+                                                    <a href="{{route('requisition.update_status', ['requisition_id' => $requisition->id, 'status' => 'approve'])}}" style="font-size:14px; color:red" class="blink_text" >Approve</a>
                                                     @endif
                                                     @if(isset($requisition->approved_by))
                                                     {{$requisition->approver->name}}
@@ -90,8 +91,8 @@
                                                 </tr>
                                                 <tr>
                                                     <td><b>Verified (Procurement):</b>
-                                                    @if(isset($requisition->approved_by) && !isset($requisition->verified_by) && Auth::user()->hasUnitRole('Team Lead') && Auth::user()->isInUnit(['Procurement']))
-                                                    <a href="{{route('requisition.update_status', ['requisition_id' => $requisition->id, 'status' => 'verify'])}}" style="font-size:14px" class="blink_text" >Verify</a>
+                                                    @if(isset($requisition->approved_by) && !isset($requisition->verified_by) && Auth::user()->hasUnitRole(['HOD', 'Team Lead']) && Auth::user()->isInUnitId([25]))
+                                                    <a href="{{route('requisition.update_status', ['requisition_id' => $requisition->id, 'status' => 'verify'])}}" style="font-size:14px; color:red" class="blink_text" >Verify</a>
                                                     @endif
                                                     @if(isset($requisition->verified_by))
                                                     {{$requisition->verifier->name}}
@@ -100,8 +101,8 @@
                                                 </tr>
                                                 <tr>
                                                     <td><b>Disbursed (Finance):</b>
-                                                    @if(isset($requisition->verified_by) && !isset($requisition->disbursed_by) && Auth::user()->hasUnitRole('Team Lead') && Auth::user()->isInUnit(['Finance']))
-                                                    <a href="{{route('requisition.update_status', ['requisition_id' => $requisition->id, 'status' => 'disburse'])}}" style="font-size:14px" class="blink_text" >Disburse</a>
+                                                    @if(isset($requisition->verified_by) && !isset($requisition->disbursed_by) && Auth::user()->hasUnitRole(['HOD', 'Team Lead']) && Auth::user()->isInUnitId([7]))
+                                                    <a href="{{route('requisition.update_status', ['requisition_id' => $requisition->id, 'status' => 'disburse'])}}" style="font-size:14px; color:red" class="blink_text" >Disburse</a>
                                                     @endif
                                                     @if(isset($requisition->disbursed_by))
                                                     {{$requisition->disburser->name}}

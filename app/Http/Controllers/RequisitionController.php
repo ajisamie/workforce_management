@@ -8,9 +8,12 @@ use App\Models\Requisition;
 use App\Models\RequisitionItem;
 use App\Models\RequisitionDocument;
 use App\Models\Unit;
+use App\Models\User;
+use App\Models\UserUnit;
 use Carbon\Carbon;
 use Session;
 use Illuminate\Support\Facades\File;
+use App\Notifications\RequisitionStatusUpdate;
 
 
 class RequisitionController extends Controller
@@ -19,7 +22,42 @@ class RequisitionController extends Controller
     {
         $data = [];
         $data['logged_in_user'] = Auth::user();
-        $data['requisitions'] = Requisition::orderby('created_at', 'desc')->get();
+        //default for HODS
+        $data['requisitions'] = Requisition::where('deleted', 0)->where('created_by', $data['logged_in_user']->id)->orderby('created_at', 'desc')->get();
+
+        //requisitions for team leads - all requisitions created for depts where I am team lead
+        $user_units = UserUnit::where('user_id', $data['logged_in_user']->id)->where('unit_role_id', 5)->get();
+        $data['units'] = [];
+        $units_id_array = [];
+        foreach($user_units as $user_unit){
+            array_push($data['units'], $user_unit->unit);
+            array_push($units_id_array, $user_unit->unit->id);
+        }
+        if(count($user_units) > 0){
+            $requisitions = Requisition::whereIn('created_for', $units_id_array)->where('submitted',1)->where('confirmed_by', NULL)->get();
+            $data['requisitions'] = $data['requisitions']->merge($requisitions);
+        }
+
+        //requisitions for admin - all confirmed requisitions on the system
+        if($data['logged_in_user']->hasUnitRole(['HOD', 'Team Lead']) && $data['logged_in_user']->isInUnitId([1])){
+            $requisitions = Requisition::where('confirmed_by', '!=', NULL)->where('approved_by', NULL)->get();
+            $data['requisitions'] = $data['requisitions']->merge($requisitions);
+        }
+
+        //requisitions for procurement - all approved requisitions on the system
+        if($data['logged_in_user']->hasUnitRole(['HOD', 'Team Lead']) && $data['logged_in_user']->isInUnitId([25])){
+            $requisitions = Requisition::where('approved_by', '!=', NULL)->where('verified_by', NULL)->get();
+            $data['requisitions'] = $data['requisitions']->merge($requisitions);
+        }
+
+        //requisitions for finance - all verified requisitions on the system
+        if($data['logged_in_user']->hasUnitRole(['HOD', 'Team Lead']) && $data['logged_in_user']->isInUnitId([7])){
+            $requisitions = Requisition::where('verified_by', '!=', NULL)->where('disbursed_by', NULL)->get();
+            $data['requisitions'] = $data['requisitions']->merge($requisitions);
+        }
+
+        // echo "<pre>";
+        // print_r($data['requisitions']);die();
 
         $units = Auth::user()->units;
         $units_array = [];
@@ -62,7 +100,11 @@ class RequisitionController extends Controller
         $data = [];
         $data['logged_in_user'] = Auth::user();
         $data['modify'] = 1;
-        $data['units'] = Unit::orderby('name', 'asc')->get();
+        $user_units = UserUnit::where('user_id', $data['logged_in_user']->id)->where('unit_role_id', 1)->get();
+        $data['units'] = [];
+        foreach($user_units as $user_unit){
+            array_push($data['units'], $user_unit->unit);
+        }
         $requisition_items = [];
 
         $data['disbursement_account'] = "";
@@ -74,6 +116,10 @@ class RequisitionController extends Controller
         $data['disbursement_bank'] = $current_requisition->disbursement_bank;
         $data['created_for'] = $current_requisition->created_for;
         $data['current_requisition'] = $current_requisition;
+
+        if($current_requisition->submitted == 1 || empty($data['units'])){
+            // abort('403');
+        }
 
         foreach($current_requisition->items as $item){
             $requisition_items[] = [
@@ -115,6 +161,17 @@ class RequisitionController extends Controller
             $current_requisition->disbursement_account = $request->input('disbursement_account');
             $current_requisition->created_by = $data['logged_in_user']->id;
             $current_requisition->created_for = $request->input('unit');
+            if($request->has('submit')){
+                $current_requisition->submitted = 1;
+
+                //Notify team lead
+                $user_units = UserUnit::where('unit_id', $current_requisition->created_for)->where('unit_role_id', 5)->get();
+                foreach($user_units as $user_unit){
+                    $user = User::where('id', $user_unit->user_id)->first();
+                    $msg = "A new requisition has been created by ".Auth::user()->name." and requires your attention. Please login to the platform to access it.";
+                    $user->notify(new RequisitionStatusUpdate($msg));
+                }
+            }
 
             if($current_requisition->save()){
 
@@ -145,6 +202,19 @@ class RequisitionController extends Controller
         return view('requisition.form', $data);
     }
 
+    public function delete(Request $request, $requisition_id)
+    {
+        $data = [];
+        $data['logged_in_user'] = Auth::user();
+        $requisition = Requisition::find($requisition_id);
+        if($requisition->created_by == $data['logged_in_user']->id){
+            $requisition->deleted = 1;
+            $requisition->save();
+            return redirect()->route('requisition.index')->with('success','Requisition deleted successfully.');
+        }
+        return redirect()->route('requisition.index');
+    }
+
     public function update_status(Request $request, $requisition_id, $status)
     {
         $data = [];
@@ -156,38 +226,66 @@ class RequisitionController extends Controller
         switch($status){
 
             case "confirm":
-                if(Auth::user()->hasUnitRole('Team Lead') && Auth::user()->isInUnit([$requisition->unit->name])){
+                if(Auth::user()->hasUnitRole(['Team Lead']) && Auth::user()->isInUnitId([$requisition->unit->id])){
                     $requisition->confirmed_by = $data['logged_in_user']->id;
                     $requisition->confirmed_at = Carbon::now('Africa/Lagos');
                     $requisition->save();
                     $message = "confirmed";
+                    //notify admin
+                    $user_units = UserUnit::where('unit_id', 1)->whereIn('unit_role_id', [1, 5])->get();
+                    foreach($user_units as $user_unit){
+                        $user = User::where('id', $user_unit->user_id)->first();
+                        $msg = "A new requisition has been confirmed by ".Auth::user()->name." and requires your attention. Please login to the platform to access it.";
+                        $user->notify(new RequisitionStatusUpdate($msg));
+                    }
                 }
             break;
 
             case "approve":
-                if(Auth::user()->hasUnitRole('Team Lead') && Auth::user()->isInUnit(['Admin'])){
+                if($data['logged_in_user']->hasUnitRole(['HOD', 'Team Lead']) && $data['logged_in_user']->isInUnitId([1])){
                     $requisition->approved_by = $data['logged_in_user']->id;
                     $requisition->approved_at = Carbon::now('Africa/Lagos');
                     $requisition->save();
                     $message = "approved";
+                    //notify procurement
+                    $user_units = UserUnit::where('unit_id', 25)->whereIn('unit_role_id', [1, 5])->get();
+                    foreach($user_units as $user_unit){
+                        $user = User::where('id', $user_unit->user_id)->first();
+                        $msg = "A new requisition has been approved by ".Auth::user()->name." and requires your attention. Please login to the platform to access it.";
+                        $user->notify(new RequisitionStatusUpdate($msg));
+                    }
                 }
             break;
 
             case "verify":
-                if(Auth::user()->hasUnitRole('Team Lead') && Auth::user()->isInUnit(['Procurement'])){
+                if(Auth::user()->hasUnitRole(['HOD', 'Team Lead']) && $data['logged_in_user']->isInUnitId([25])){
                     $requisition->verified_by = $data['logged_in_user']->id;
                     $requisition->verified_at = Carbon::now('Africa/Lagos');
                     $requisition->save();
                     $message = "verified";
+                    //notify finance
+                    $user_units = UserUnit::where('unit_id', 7)->whereIn('unit_role_id', [1, 5])->get();
+                    foreach($user_units as $user_unit){
+                        $user = User::where('id', $user_unit->user_id)->first();
+                        $msg = "A new requisition has been verified by ".Auth::user()->name." and requires your attention. Please login to the platform to access it.";
+                        $user->notify(new RequisitionStatusUpdate($msg));
+                    }
                 }
             break;
 
             case "disburse":
-                if(Auth::user()->hasUnitRole('Team Lead') && Auth::user()->isInUnit(['Finance'])){
+                if(Auth::user()->hasUnitRole(['HOD', 'Team Lead']) && Auth::user()->isInUnitId([7])){
                     $requisition->disbursed_by = $data['logged_in_user']->id;
                     $requisition->disbursed_at = Carbon::now('Africa/Lagos');
                     $requisition->save();
                     $message = "disbursed";
+                    //notify hod
+                    $user_units = UserUnit::where('unit_id', $requisition->created_for)->whereIn('unit_role_id', [1])->get();
+                    foreach($user_units as $user_unit){
+                        $user = User::where('id', $user_unit->user_id)->first();
+                        $msg = "A new requisition has been disbursed by ".Auth::user()->name." and requires your attention. Please login to the platform to access it.";
+                        $user->notify(new RequisitionStatusUpdate($msg));
+                    }
                 }
             break;
         }

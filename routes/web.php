@@ -45,11 +45,18 @@ Route::middleware('auth')->group(function () {
     Route::post('requisition/create', [RequisitionController::class, 'create'])->name('requisition.create');
     Route::get('requisition/edit/{requisition_id}', [RequisitionController::class, 'edit'])->name('requisition.edit');
     Route::post('requisition/edit/{requisition_id}', [RequisitionController::class, 'edit'])->name('requisition.edit');
+    Route::get('requisition/delete/{requisition_id}', [RequisitionController::class, 'delete'])->name('requisition.delete');
     Route::get('requisition/{requisition_id}/update-status/{status}', [RequisitionController::class, 'update_status'])->name('requisition.update_status');
     Route::post('requisition/upload-file', [RequisitionController::class, 'upload_file'])->name('requisition.upload_file');
     Route::post('requisition/delete-file', [RequisitionController::class, 'delete_file'])->name('requisition.delete_file');
     Route::get('reports/attendance', [ReportController::class, 'attendance'])->name('report.attendance');
     Route::post('reports/attendance', [ReportController::class, 'attendance'])->name('report.attendance');
+    // Route::get('send', 'NotifyController@index');
+    Route::get('mail', function () {
+        $msg = "approved";
+        return (new App\Notifications\RequisitionStatusUpdate($msg))
+                    ->toMail($msg);
+    });
 });
 
 require __DIR__.'/auth.php';
