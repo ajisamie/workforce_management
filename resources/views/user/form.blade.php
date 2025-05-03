@@ -46,7 +46,7 @@
                         <!-- Name -->
                         <div class="mt-4">
                             <x-label for="name" :value="__('Select Units')" />
-                            <table style="width:40%">
+                            <table style="width:100%">
                                 <tr>
                                     @foreach($units as $unit)
                                     <tr>
