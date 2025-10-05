@@ -50,9 +50,9 @@
                                 <tr>
                                     @foreach($units as $unit)
                                     <tr>
-                                        <td><input type="checkbox" name="unit[{{$unit->id}}]" @if($modify) @if($current_user->units()->wherePivot('unit_id', $unit->id)->first()) {{$current_user->units()->wherePivot('unit_id', $unit->id)->first()['id'] == $unit->id? 'checked' : ''}} @endif @endif /> {{$unit->name}}</td>
+                                        <td style="border-bottom:1px solid grey"><input type="checkbox" name="unit[{{$unit->id}}]" @if($modify) @if($current_user->units()->wherePivot('unit_id', $unit->id)->first()) {{$current_user->units()->wherePivot('unit_id', $unit->id)->first()['id'] == $unit->id? 'checked' : ''}} @endif @endif /> {{$unit->name}}</td>
                                         @foreach($unit_roles as $unit_role)
-                                        <td><input type="radio" name="unit_role[{{$unit->id}}]" value="{{$unit_role->id}}" @if($modify) @if($current_user->unit_roles()->wherePivot('unit_role_id', $unit_role->id)->wherePivot('unit_id', $unit->id)->first()) {{$current_user->unit_roles()->wherePivot('unit_role_id', $unit_role->id)->wherePivot('unit_id', $unit->id)->first()['id'] == $unit_role->id? 'checked' : ''}} @endif @endif /> {{$unit_role->name}} </td>
+                                        <td style="border-bottom:1px solid grey; padding:5px"><input type="radio" name="unit_role[{{$unit->id}}]" value="{{$unit_role->id}}" @if($modify) @if($current_user->unit_roles()->wherePivot('unit_role_id', $unit_role->id)->wherePivot('unit_id', $unit->id)->first()) {{$current_user->unit_roles()->wherePivot('unit_role_id', $unit_role->id)->wherePivot('unit_id', $unit->id)->first()['id'] == $unit_role->id? 'checked' : ''}} @endif @endif /> {{$unit_role->name}} </td>
                                         @endforeach
                                 </tr>
                                     @endforeach
