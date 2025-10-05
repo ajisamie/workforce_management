@@ -6,6 +6,7 @@ use App\Http\Controllers\UserController;
 use App\Http\Controllers\SiteController;
 use App\Http\Controllers\RequisitionController;
 use App\Http\Controllers\ReportController;
+use App\Http\Controllers\DaemonController;
 
 /*
 |--------------------------------------------------------------------------
@@ -26,6 +27,7 @@ Route::get('/', function () {
 Route::get('/dashboard', function () {
     return view('dashboard');
 })->middleware(['auth'])->name('dashboard');
+Route::get('daemon/inactive-workers', [DaemonController::class, 'inactiveWorkers'])->name('daemon.inactiveWorkers');
 
 Route::middleware('auth')->group(function () {
     Route::get('dashboard', [SiteController::class, 'index'])->name('dashboard');
