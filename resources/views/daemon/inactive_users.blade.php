@@ -23,6 +23,7 @@
     <table>
         <thead>
             <tr>
+                <th></th>
                 <th>User ID</th>
                 <th>Name</th>
                 <th>Phone Number</th>
@@ -35,8 +36,9 @@
             </tr>
         </thead>
         <tbody>
-            @foreach($inactive_users as $user)
+            @foreach($inactive_users as $key => $user)
                 <tr>
+                    <td>{{$key}}</td>
                     <td>{{ $user['user_id'] }}</td>
                     <td>{{ $user['name'] }}</td>
                     <td>{{ $user['phone_number'] }}</td>
